@@ -1,0 +1,46 @@
+device: auto            # auto | cuda | cpu
+
+classify:
+  model: openai/clip-vit-base-patch32
+  labels:
+    receipt:
+      - "a photo of a shop receipt"
+      - "a printed cash register receipt"
+      - "a narrow paper receipt from a store or restaurant"
+    invoice:
+      - "a scanned invoice document"
+      - "a business invoice on A4 paper with a table of items"
+      - "a bill with company details, tax number and invoice number"
+    other:
+      - "a photo of an everyday object"
+      - "a page of a book or a letter"
+      - "a photo of a person, an animal or a landscape"
+      - "a screenshot of a website"
+  min_confidence: 0.5
+
+ocr:
+  languages: [en, hu]
+  max_side: 1600
+  clahe: true
+  deskew: true
+  low_conf_threshold: 0.5
+
+extract:
+  backend: ollama       # ollama | api
+  ollama:
+    base_url: http://localhost:11434/v1
+    model: qwen2.5:7b
+  api:
+    base_url: https://api.openai.com/v1
+    model: gpt-4o-mini
+    api_key_env: LLM_API_KEY
+  temperature: 0.0
+  timeout_s: 120
+
+validate:
+  sum_tolerance_abs: 1.0
+  sum_tolerance_rel: 0.02
+  vat_rates: [0.05, 0.18, 0.27, 0.0, 0.06, 0.07, 0.10, 0.20]
+  max_retries: 1
+
+output_dir: outputs

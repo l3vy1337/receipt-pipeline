@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+
+# generated
+outputs/
+results/
+data/cord/
+data/sroie/
+data/hf_cache/
