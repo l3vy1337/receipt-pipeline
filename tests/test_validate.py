@@ -115,6 +115,29 @@ def test_low_ocr_confidence_flag():
     assert flagged == ["items[1].price"]
 
 
+@pytest.mark.parametrize("line,date", [("Date | 23/2/2018 20.04:08", dt.date(2018, 2, 23)),
+                                       ("Invoice | 25/03/18", dt.date(2018, 3, 25)),
+                                       ("22 MAR 2018", dt.date(2018, 3, 22)),
+                                       ("2026.11.28 17:42", dt.date(2026, 11, 28))])
+def test_dates_in(line, date):
+    from pipeline.validate import dates_in
+    assert date in dates_in(line)
+
+
+def test_numbers_in_dropped_decimal_point():
+    from pipeline.validate import numbers_in
+    assert 66.15 in numbers_in("Total | 66 15")
+    assert numbers_in("12 450 Ft") == [12450]
+
+
+def test_retry_that_deletes_a_value_is_not_used():
+    ocr = make_ocr([("TEJ | 778 Ft", 0.9), ("ÖSSZESEN: | 778 Ft", 0.9)])
+    first = receipt(items=receipt()["items"][:1], total=778, vat=None, vendor=None, date="2020-01-01")
+    deleted = {**first, "date": None}
+    r = validate_and_correct(first_try(first), ocr, "", "receipt", CFG, FakeExtractor(deleted))
+    assert r.retried and r.used == "initial" and r.final["date"] == "2020-01-01"
+
+
 def test_ocr_digits():
     assert ocr_digits("63 ooo") == "63 000"
     assert ocr_digits("Rp35. oo0") == "Rp35. 000"

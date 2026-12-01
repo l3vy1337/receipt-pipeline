@@ -37,19 +37,18 @@ class Classifier:
         self.model = CLIPModel.from_pretrained(ccfg["model"]).to(self.device).eval()
         self.processor = CLIPProcessor.from_pretrained(ccfg["model"])
         self.labels = list(ccfg["labels"])
-        self.text_emb = self._encode_prompts(ccfg["labels"])
+        self.text_emb, self.owner = self._encode_prompts(ccfg["labels"])
 
     @torch.no_grad()
-    def _encode_prompts(self, labels: dict[str, list[str]]) -> torch.Tensor:
-        # average the prompt embeddings of each class
-        class_embs = []
-        for prompts in labels.values():
-            tok = self.processor(text=prompts, return_tensors="pt", padding=True).to(self.device)
-            emb = _features(self.model.get_text_features(**tok))
-            emb = emb / emb.norm(dim=-1, keepdim=True)
-            mean = emb.mean(dim=0)
-            class_embs.append(mean / mean.norm())
-        return torch.stack(class_embs)
+    def _encode_prompts(self, labels: dict[str, list[str]]) -> tuple[torch.Tensor, torch.Tensor]:
+        # every prompt is scored separately, a class gets the sum of its prompts' probabilities
+        prompts, owner = [], []
+        for k, ps in enumerate(labels.values()):
+            prompts += ps
+            owner += [k] * len(ps)
+        tok = self.processor(text=prompts, return_tensors="pt", padding=True).to(self.device)
+        emb = _features(self.model.get_text_features(**tok))
+        return emb / emb.norm(dim=-1, keepdim=True), torch.tensor(owner, device=self.device)
 
     @torch.no_grad()
     def classify(self, image: str | Path | Image.Image) -> ClassificationResult:
@@ -60,7 +59,9 @@ class Classifier:
             img_emb = _features(self.model.get_image_features(**px))
             img_emb = img_emb / img_emb.norm(dim=-1, keepdim=True)
             logits = self.model.logit_scale.exp() * img_emb @ self.text_emb.T
-            probs = logits.softmax(dim=-1)[0].cpu().tolist()
+            prompt_probs = logits.softmax(dim=-1)[0]
+            probs = torch.zeros(len(self.labels), device=self.device).index_add_(0, self.owner, prompt_probs)
+            probs = probs.cpu().tolist()
 
         scores = {lab: round(p, 4) for lab, p in zip(self.labels, probs)}
         label = max(scores, key=scores.get)

@@ -16,6 +16,20 @@ classify:
       - "a page of a book or a letter"
       - "a photo of a person, an animal or a landscape"
       - "a screenshot of a website"
+      - "a scanned business letter"
+      - "a printed memo"
+      - "a form with boxes to fill in"
+      - "a page of a scientific paper"
+      - "a resume or CV"
+      - "a printed email"
+      - "a newspaper article"
+      - "an advertisement"
+      - "a presentation slide"
+      - "a questionnaire"
+      - "a technical specification sheet"
+      - "a handwritten note"
+      - "a file folder label"
+      - "a budget spreadsheet"
   min_confidence: 0.5
 
 ocr:

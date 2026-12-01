@@ -6,7 +6,7 @@ __pycache__/
 
 # generated
 outputs/
-results/
+results_run1/
 data/cord/
 data/sroie/
 data/hf_cache/

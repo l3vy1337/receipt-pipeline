@@ -1,0 +1,4 @@
+,pred receipt,pred invoice,pred other
+true receipt,43,7,0
+true invoice,0,24,2
+true other,1,14,32

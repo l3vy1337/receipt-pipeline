@@ -54,7 +54,14 @@ def ocr_digits(s: str) -> str:
 
 
 def numbers_in(text: str) -> list[float]:
-    return [n for m in NUMBER_RE.finditer(ocr_digits(text)) if (n := parse_number(m.group())) is not None]
+    out = []
+    for m in NUMBER_RE.finditer(ocr_digits(text)):
+        if (n := parse_number(m.group())) is not None:
+            out.append(n)
+        # OCR often drops the decimal point: "66 15" -> 66.15
+        if d := re.fullmatch(r"(\d+) (\d{2})", m.group()):
+            out.append(float(f"{d[1]}.{d[2]}"))
+    return out
 
 
 def find_number(value: float, words: list[dict]) -> dict | None:
@@ -72,16 +79,31 @@ def find_number(value: float, words: list[dict]) -> dict | None:
     return best
 
 
+DATE_RE = re.compile(r"\d{1,4}\s?[./\-]\s?\d{1,2}\s?[./\-]\s?\d{2,4}|\d{1,2}\s?[A-Za-z]{3,9}\.?\s?\d{2,4}")
+
+
+def dates_in(text: str) -> set[dt.date]:
+    from dateutil import parser as dateparser
+
+    out = set()
+    for m in DATE_RE.finditer(text):
+        for dayfirst in (True, False):
+            try:
+                out.add(dateparser.parse(m.group().replace(" ", ""), dayfirst=dayfirst).date())
+            except (ValueError, OverflowError):
+                pass
+    return out
+
+
 def find_date(value: dt.date, words: list[dict]) -> dict | None:
     y, m, d = value.year, value.month, value.day
-    patterns = {f"{y}{m:02}{d:02}", f"{d:02}{m:02}{y}", f"{m:02}{d:02}{y}", f"{d:02}{m:02}{y % 100:02}",
-                f"{y % 100:02}{m:02}{d:02}", f"{m:02}{d:02}{y % 100:02}"}
+    compact = {f"{y}{m:02}{d:02}", f"{d:02}{m:02}{y}", f"{m:02}{d:02}{y}", f"{d:02}{m:02}{y % 100:02}",
+               f"{y % 100:02}{m:02}{d:02}", f"{m:02}{d:02}{y % 100:02}"}
     lines: dict[str, list[dict]] = {}
     for w in words:
         lines.setdefault(w["line"], []).append(w)
     for line, ws in lines.items():
-        digits = re.sub(r"\D", "", line)
-        if any(p in digits for p in patterns):
+        if value in dates_in(line) or any(p in re.sub(r"\D", "", line) for p in compact):
             return min(ws, key=lambda w: w["confidence"])
     return None
 
@@ -262,7 +284,10 @@ def validate_and_correct(extraction: ExtractionResult, ocr, ocr_text: str, doc_t
     report.retry = second_ex
     report.issues_retry = second
     report.fixed_by_retry = not second_err
-    if len(second_err) < len(first_err) and second_ex.data is not None:
+    # deleting a value must not count as fixing it
+    dropped = [k for k in ("vendor", "date", "total")
+               if (extraction.data or {}).get(k) is not None and (second_ex.data or {}).get(k) is None]
+    if len(second_err) + len(dropped) < len(first_err) and second_ex.data is not None:
         report.used, report.final, report.issues_final, report.valid_final = "retry", second_ex.data, second, not second_err
     report.warnings = [i.message for i in errors(report.issues_final)]
     return report
