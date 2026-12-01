@@ -48,6 +48,7 @@ RETRY_PROMPT = """Your answer failed these checks:
 {errors}
 
 Read the OCR text again and return the corrected JSON object.
+Every amount must come from the OCR text: never change the total or a price just to make the numbers add up.
 If the document itself is inconsistent, keep the values that are printed on it."""
 
 JSON_SCHEMA = {
