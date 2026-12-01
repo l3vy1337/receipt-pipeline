@@ -1,0 +1,29 @@
+{
+  "doc_type": "receipt",
+  "vendor": "KISBOLT ÉLELMISZER KFT.",
+  "date": "2026-11-28",
+  "items": [
+    {
+      "name": "TEJ 2,8% 1L",
+      "qty": 2,
+      "price": 778
+    },
+    {
+      "name": "KENYÉR FEHÉR",
+      "qty": 1,
+      "price": 699
+    },
+    {
+      "name": "ALMA KG",
+      "qty": 1,
+      "price": 549
+    },
+    {
+      "name": "ÁSVÁNYVÍZ 1,5L",
+      "qty": 3,
+      "price": 477
+    }
+  ],
+  "total": 2503,
+  "vat": 532
+}

@@ -1,0 +1,25 @@
+{
+  "doc_type": "invoice",
+  "vendor": "Papírgyár Kft.",
+  "date": "2026-11-24",
+  "items": [
+    {
+      "name": "Irodai papír A4 (500 lap)",
+      "qty": 5,
+      "price": 12450
+    },
+    {
+      "name": "Golyóstoll kék",
+      "qty": 20,
+      "price": 3800
+    },
+    {
+      "name": "Tűzőgép",
+      "qty": 1,
+      "price": 3990
+    }
+  ],
+  "total": 25705,
+  "vat": 5465,
+  "note": "item prices are NET; total is gross"
+}
