@@ -7,6 +7,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 from .classify import ClassificationResult, Classifier
@@ -29,6 +30,7 @@ class PipelineResult:
     ocr: OCRResult | None = None
     extraction: ExtractionResult | None = None
     validation: ValidationReport | None = None
+    preprocessed: np.ndarray | None = field(default=None, repr=False)
 
 
 class Pipeline:
@@ -78,6 +80,7 @@ class Pipeline:
             return self._finish(res, out_dir, t0)
 
         res.ocr, gray = self.ocr.run(img, clahe=clahe, deskew=deskew)
+        res.preprocessed = gray
         res.timings.update(res.ocr.timings)
         res.warnings += res.ocr.warnings
         if out_dir:

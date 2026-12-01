@@ -35,6 +35,7 @@ class ValidationReport:
     used: str
     final: dict | None
     retry: ExtractionResult | None = None
+    issues_retry: list[Issue] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -259,6 +260,7 @@ def validate_and_correct(extraction: ExtractionResult, ocr, ocr_text: str, doc_t
     second_err = errors(second)
     report.retried = True
     report.retry = second_ex
+    report.issues_retry = second
     report.fixed_by_retry = not second_err
     if len(second_err) < len(first_err) and second_ex.data is not None:
         report.used, report.final, report.issues_final, report.valid_final = "retry", second_ex.data, second, not second_err
