@@ -114,8 +114,13 @@ def group_lines(words: list[OCRWord]) -> list[OCRLine]:
     for row in rows:
         row.sort(key=lambda w: w.box[0])
         confs = [w.confidence for w in row]
+        # mark column gaps so "5 | 2 490 Ft | 12 450 Ft" stays unambiguous for the LLM
+        text = row[0].text
+        for prev, w in zip(row, row[1:]):
+            gap = w.box[0] - prev.box[2]
+            text += (" | " if gap > 2 * tol else " ") + w.text
         lines.append(OCRLine(
-            text=" ".join(w.text for w in row),
+            text=text,
             box=[min(w.box[0] for w in row), min(w.box[1] for w in row),
                  max(w.box[2] for w in row), max(w.box[3] for w in row)],
             confidence=round(float(np.mean(confs)), 4),

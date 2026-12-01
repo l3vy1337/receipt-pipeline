@@ -32,7 +32,7 @@ def test_group_lines():
         OCRWord("ALMA", [20, 140, 80, 160], 0.4),
     ]
     lines = group_lines(words)
-    assert [l.text for l in lines] == ["TEJ 778 Ft", "ALMA"]
+    assert [l.text for l in lines] == ["TEJ | 778 Ft", "ALMA"]
     assert lines[0].box == [20, 100, 380, 122]
     assert lines[0].min_confidence == 0.8
 
