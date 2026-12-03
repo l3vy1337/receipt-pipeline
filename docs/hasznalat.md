@@ -2,21 +2,28 @@
 
 ## Követelmények
 
-Linux vagy WSL2, Python 3.10+, ajánlott NVIDIA GPU (CPU-n is fut, lassabban), [Ollama](https://ollama.com).
+Linux vagy WSL2 és Python 3.10 vagy újabb. NVIDIA GPU ajánlott, de a program CPU-n is fut, csak lassabban.
 
 ## Telepítés
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-ollama pull qwen2.5:7b                  # ~4,7 GB
-python scripts/fetch_samples.py         # mintaképek: CORD, szintetikus magyar nyugta és számla, fotók
+scripts/setup.sh
 ```
 
-A CLIP, az EasyOCR és az adatkészletek első használatkor automatikusan letöltődnek. Minden parancs a projekt
-gyökeréből, aktivált `.venv`-vel futtatandó.
+A szkript létrehozza a `.venv` környezetet, telepíti a csomagokat, a `.env.example` alapján elkészíti a `.env` fájlt,
+telepíti és elindítja az Ollamát, ha még nincs a gépen, letölti a nyelvi modellt (kb. 4,7 GB), a CLIP és az EasyOCR
+modelljeit, végül előállítja a mintaképeket. Biztonságosan újrafuttatható, a meglévő környezetet és `.env` fájlt nem írja felül. A
+`--test` kapcsolóval a végén a teszteket is lefuttatja, a `--yes` kapcsolóval nem kérdez, a
+`--skip-models` kapcsolóval pedig kihagyja a modellek letöltését.
+
+Ha valamelyik rendszercsomag hiányzik, a szkript kiírja a telepítéséhez szükséges parancsot. A teszt-adatkészletek a
+kiértékelés első futtatásakor töltődnek le.
+
+A telepítés után minden parancs a projekt gyökeréből, aktivált környezettel futtatandó:
+
+```bash
+source .venv/bin/activate
+```
 
 ## A teljes lánc
 
@@ -86,9 +93,9 @@ A nyelvi modellt igénylő tesztek kimaradnak, ha az Ollama nem fut.
 
 Minden beállítás a `config/config.yaml`-ban található (modellek, CLIP-leírások, OCR-nyelvek, küszöbök, ÁFA-kulcsok).
 
-Felhőalapú nyelvi modellhez bármely OpenAI-kompatibilis végpont használható. Ehhez a `.env.example` fájlt `.env`
-néven kell lemásolni, és beállítani benne az `LLM_BACKEND=api` és az `LLM_API_KEY` értékét, szükség esetén az
-`LLM_BASE_URL`-t és az `LLM_MODEL`-t is. A `.env` fájl nem kerül verziókezelésbe.
+Felhőalapú nyelvi modellhez bármely OpenAI-kompatibilis végpont használható. Ehhez a `.env` fájlban be kell állítani
+az `LLM_BACKEND=api` és az `LLM_API_KEY` értékét, szükség esetén az `LLM_BASE_URL`-t és az `LLM_MODEL`-t is. Ha ez a
+telepítés előtt megtörténik, a `scripts/setup.sh` kihagyja az Ollamát. A `.env` fájl nem kerül verziókezelésbe.
 
 ## Saját adatok
 
@@ -110,7 +117,7 @@ pipeline/   classify.py, ocr.py, llm.py, extract.py, validate.py, run.py, common
 eval/       datasets.py, metrics.py, evaluate.py
 app.py      Streamlit-felület
 config/     config.yaml
-scripts/    fetch_samples.py
+scripts/    setup.sh, fetch_samples.py
 data/       samples/, own_receipts/, invoices/, negatives/
 results/    a kiértékelés jelentése és adatai
 docs/       dokumentacio.md, hasznalat.md

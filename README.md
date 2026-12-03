@@ -15,10 +15,8 @@ ellenőrzik, és hiba esetén a nyelvi modell egyszer újra próbálkozhat.
 ## Gyorsindítás
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-ollama pull qwen2.5:7b
-python scripts/fetch_samples.py
+scripts/setup.sh                              # telepítés: környezet, csomagok, Ollama, modellek, mintaképek
+source .venv/bin/activate
 
 python -m pipeline.run data/samples/*.png     # teljes lánc, az eredmény az outputs/ mappába kerül
 streamlit run app.py                          # felület: http://localhost:8501
